@@ -14,11 +14,13 @@ type View = 'dashboard' | 'history' | 'plan' | 'tools' | 'profile';
 type AuthMode = 'login' | 'register';
 type Page = 'landing' | 'auth' | 'onboarding' | 'app';
 
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+
 function api<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  return fetch(path, { ...options, headers }).then(async (response) => {
+  return fetch(`${apiBaseUrl}${path}`, { ...options, headers }).then(async (response) => {
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
     return body as T;

@@ -384,7 +384,30 @@ export async function analyzeFood(body, user) {
   throw Object.assign(new Error('Food analysis failed. Please try again.'), { status: 502 });
 }
 
+const nativeAppOrigins = new Set(['https://localhost', 'capacitor://localhost']);
+
+function allowNativeAppOrigin(request, response) {
+  const origin = request.headers.origin;
+  if (!nativeAppOrigins.has(origin)) return false;
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Max-Age': '600',
+    Vary: 'Origin',
+  };
+  const writeHead = response.writeHead.bind(response);
+  response.writeHead = (status, headers = {}) => writeHead(status, { ...corsHeaders, ...headers });
+  return true;
+}
+
 export async function handler(request, response) {
+  const isNativeAppRequest = allowNativeAppOrigin(request, response);
+  if (isNativeAppRequest && request.method === 'OPTIONS') {
+    response.writeHead(204);
+    response.end();
+    return;
+  }
   try {
     const url = new URL(request.url || '/', 'http://localhost');
     if (request.method === 'GET' && url.pathname === '/robots.txt') {

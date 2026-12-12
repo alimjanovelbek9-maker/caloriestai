@@ -36,3 +36,16 @@ Google Search Console HTML verification is configured with the `google-site-veri
 ## APK
 
 Set `APK_RELEASE_URL` in the server environment to configure the APK download action. If unset, the button explains that a release link has not been configured.
+
+### Build the Android APK with GitHub Actions
+
+The Android app is a Capacitor wrapper around the same web UI. Its native project lives in `android/` and its configuration in `capacitor.config.ts`.
+
+1. Deploy the website and API as described above and copy the public site URL (for example `https://your-app.vercel.app`).
+2. In GitHub, open Settings > Secrets and variables > Actions > Variables and create the repository variable `VITE_API_BASE_URL` with that URL. It is compiled into the APK so the phone can reach your API. The API must be served over HTTPS.
+3. Merge this change into `main`, open the Actions tab, choose "Build Android APK", and click "Run workflow".
+4. When the run finishes, download the `caloriest-ai-debug-apk` artifact and install `app-debug.apk` on an Android device (allow installs from unknown sources).
+
+The workflow produces a debug-signed APK, which installs directly but is not accepted by the Play Store. A Play Store build needs a release keystore configured as a signing config in `android/app/build.gradle`.
+
+To build locally you need JDK 21 and the Android SDK: `npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`.
