@@ -1,0 +1,17 @@
+{
+  "name": "Caloriest AI",
+  "short_name": "Caloriest",
+  "description": "Smart calorie and nutrition tracker",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08110e",
+  "theme_color": "#07875c",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
